@@ -736,8 +736,9 @@ function finish(){
   $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText('To: beccab@consideredby.design\n\n'+sum2);toast('Copied. Paste it into an email to beccab@consideredby.design')}catch(e){toast('Select the text to copy it')}};$('again').onclick=()=>startEnq()};
  if(!direct){typing(fallback);return}
  $('comp').innerHTML='<p class="note2" style="margin:0">Sending…</p>';
- fetch('https://formsubmit.co/ajax/beccab@consideredby.design',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'New enquiry: '+E.brand+' ('+[...E.kinds].join(', ')+')',_replyto:E.email,_template:'box',_captcha:'false',name:E.name,email:E.email,brand:E.brand,message:sum2})})
-  .then(r=>r.json()).then(j=>{if(!(j&&(j.success===true||j.success==='true')))throw 0;
+ const ac=new AbortController();const tmo=setTimeout(()=>ac.abort(),15000);
+ fetch('https://formsubmit.co/ajax/beccab@consideredby.design',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'New enquiry: '+E.brand+' ('+[...E.kinds].join(', ')+')',_replyto:E.email,_template:'box',_captcha:'false',name:E.name,email:E.email,brand:E.brand,message:sum2})})
+  .then(r=>{clearTimeout(tmo);return r.json()}).then(j=>{if(!(j&&(j.success===true||j.success==='true')))throw 0;
    typing(()=>{say(`Sent! Thanks ${E.name.split(' ')[0]}, your enquiry is with Becca now. She'll reply to ${E.email}, usually within a couple of days.`);
     $('comp').innerHTML=`<div class="send" style="justify-content:flex-start"><button class="b" id="again">Start a new message</button></div>`;$('again').onclick=()=>startEnq()})})
   .catch(()=>typing(fallback));
